@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#14213D" />
+  <title>Cricket Scorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand"><span class="ball-icon" aria-hidden="true"></span>Cricket Scorer</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#/" data-nav="home">Matches</a>
+      <a href="#/new" data-nav="new">New match</a>
+      <a href="#/history" data-nav="history">History</a>
+      <a href="#/stats" data-nav="stats">Stats</a>
+    </nav>
+  </header>
+  <main id="app"><div class="skeleton"></div></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

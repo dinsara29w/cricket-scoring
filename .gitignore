@@ -1,0 +1,5 @@
+_recovery/
+.claude/
+tools/
+*.exe
+.vercel
