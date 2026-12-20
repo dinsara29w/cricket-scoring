@@ -85,11 +85,9 @@ export function selectBowler(m, idx) {
   return touch(m);
 }
 
-// Bowlers allowed for the next over (no consecutive overs unless only one bowler)
+// Any fielding player may bowl the next over, including the one who bowled the last over (gully rules)
 export function eligibleBowlers(m) {
-  const ps = m.teams[m.state.bowlingTeamKey].players;
-  const last = m.state.pendingBowlerChange ? m.state.bowler : -1;
-  return ps.map((p, i) => i).filter((i) => ps.length === 1 || i !== last);
+  return m.teams[m.state.bowlingTeamKey].players.map((p, i) => i);
 }
 
 export function eligibleBatsmen(m) {
@@ -158,8 +156,11 @@ export function recordBall(m, ball) {
   if (allOut || oversDone || chased) return endInnings(m);
 
   const overDone = !wide && T.balls % bpo === 0;
-  if (livesExhausted) {
+  if (isWicket) {
+    // Any wicket (life lost or fully out): choose who bats next; the same batter may continue if they have lives left
+    s.lastStriker = s.striker;
     s.striker = -1;
+    bat.isBatting = false;
     s.nextAction = "SELECT_BATSMAN"; s.actionPayload = { team: s.battingTeamKey, role: "striker" };
     if (overDone) s.pendingBowlerChange = true;
   } else if (overDone) {

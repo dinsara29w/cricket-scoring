@@ -244,11 +244,11 @@ function live(id) {
         <button class="btn-primary" id="save">Finish and save</button></div></div>`;
     if (s.nextAction === "SELECT_BATSMAN") return `<div class="dock"><div class="dock-title">Who's batting for ${esc(T.name)}?</div>
       <div class="picks">${E.eligibleBatsmen(m).map((i) => { const p = T.players[i];
-        return `<button class="pick" data-bat="${i}"><b>${esc(p.name)}</b>${livesHtml(p.maxLives, p.livesLost)}</button>`; }).join("")}</div>
+        return `<button class="pick" data-bat="${i}"><b>${esc(p.name)}</b>${livesHtml(p.maxLives, p.livesLost)}<span class="soft">${i === s.lastStriker ? `Just lost a life, ${p.maxLives - p.livesLost} left` : p.livesLost ? `${p.maxLives - p.livesLost} of ${p.maxLives} lives left` : "Not batted yet"}</span></button>`; }).join("")}</div>
       ${undo.length ? `<div class="dock-tools"><button id="undo">Undo last ball</button></div>` : ""}</div>`;
     if (s.nextAction === "SELECT_BOWLER") return `<div class="dock"><div class="dock-title">${s.pendingBowlerChange ? "Over finished. " : ""}Who's bowling for ${esc(B.name)}?</div>
       <div class="picks">${E.eligibleBowlers(m).map((i) => { const p = B.players[i];
-        return `<button class="pick" data-bowl="${i}"><b>${esc(p.name)}</b><span class="soft">${p.oversBowled || "0.0"} ov, ${p.runsConceded} runs, ${p.wickets} wkt</span></button>`; }).join("")}</div>
+        return `<button class="pick" data-bowl="${i}"><b>${esc(p.name)}</b><span class="soft">${p.oversBowled || "0.0"} ov, ${p.runsConceded} runs, ${p.wickets} wkt</span>${i === s.bowler && s.pendingBowlerChange ? `<span class="soft">Bowled last over</span>` : ""}</button>`; }).join("")}</div>
       ${undo.length ? `<div class="dock-tools"><button id="undo">Undo last ball</button></div>` : ""}</div>`;
     if (mode === "wide") return `<div class="dock"><div class="dock-title">Wide: runs taken as well?<button class="btn-quiet" data-mode="keys">Cancel</button></div>
       <div class="keys five">${[0, 1, 2, 3, 4].map((r) => `<button class="key kwd" data-wd="${r}">+${r}<small>${1 + r} total</small></button>`).join("")}</div></div>`;
