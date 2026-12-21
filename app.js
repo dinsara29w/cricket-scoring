@@ -110,11 +110,12 @@ function stepper(name, value, min, max, label) {
 
 async function newMatch() {
   const known = [...new Set((await DB.listInnings().catch(() => [])).map((i) => i.playerName))].sort();
-  const st = { matchType: "limited", overs: 10, perTeam: 2, lives: 3, day: 60, session: 20, batFirst: "teamA",
-    A: { name: "", players: [] }, B: { name: "", players: [] } };
+  const st = { matchType: "limited", overs: 10, lives: 3, day: 60, session: 20, batFirst: "teamA",
+    A: { name: "", count: 2, players: [] }, B: { name: "", count: 2, players: [] } };
+  // Each team has its own number of players (e.g. 1 v 3 in gully cricket)
   const fit = (t) => {
-    while (t.players.length < st.perTeam) t.players.push({ name: "", lives: st.lives });
-    t.players.length = st.perTeam;
+    while (t.players.length < t.count) t.players.push({ name: "", lives: st.lives });
+    t.players.length = t.count;
   };
   fit(st.A); fit(st.B);
 
@@ -122,7 +123,11 @@ async function newMatch() {
     const t = st[k];
     return `<div class="panel team-card">
       <label class="field"><span>Team name</span><input data-team="${k}" value="${esc(t.name)}" placeholder="${k === "A" ? "e.g. Sri Lanka" : "e.g. Australia"}" autocomplete="off"></label>
-      <div class="subhead" style="margin-top:12px">Players and lives</div>
+      <div class="row spread" style="margin-top:14px">
+        <span class="field" style="margin:0"><span style="margin:0">Number of players</span></span>
+        ${stepper(`count-${k}`, t.count, 1, 11, "players")}
+      </div>
+      <div class="player soft small" style="margin-top:10px"><span>Name</span><span style="width:100px;text-align:center">Lives</span></div>
       ${t.players.map((p, i) => `<div class="player">
         <input list="known" data-p="${k}${i}" value="${esc(p.name)}" placeholder="Player ${i + 1}" autocomplete="off" aria-label="Team ${k} player ${i + 1}">
         ${stepper(`life-${k}-${i}`, p.lives, 1, 10, "lives")}
@@ -146,7 +151,6 @@ async function newMatch() {
           ${test ? `<div class="field"><span>Overs per day</span>${stepper("day", st.day, 1, 200, "overs per day")}</div>
                     <div class="field"><span>Overs per session</span>${stepper("session", st.session, 1, 100, "overs per session")}</div>`
                  : `<div class="field"><span>Overs per inning</span>${stepper("overs", st.overs, 1, 100, "overs")}</div>`}
-          <div class="field"><span>Players per team</span>${stepper("perTeam", st.perTeam, 1, 11, "players")}</div>
           <div class="field"><span>Lives per player</span>${stepper("lives", st.lives, 1, 10, "lives")}</div>
         </div>
       </div>
@@ -178,8 +182,8 @@ async function newMatch() {
       const v = Math.min(+s.dataset.max, Math.max(+s.dataset.min, +out.textContent + +b.dataset.d));
       out.textContent = v;
       if (key.startsWith("life-")) { const [, k, i] = key.split("-"); st[k].players[+i].lives = v; return; }
+      if (key.startsWith("count-")) { const t = st[key.slice(6)]; t.count = v; fit(t); render(); return; }
       st[key] = v;
-      if (key === "perTeam") { fit(st.A); fit(st.B); render(); }
       if (key === "lives") { [...st.A.players, ...st.B.players].forEach((p) => (p.lives = v)); render(); }
     }));
     $("#f").onsubmit = async (ev) => {
@@ -197,7 +201,7 @@ async function newMatch() {
       const m = E.createMatch({
         teamAName: st.A.name, teamBName: st.B.name, batFirst: st.batFirst,
         playersA: st.A.players, playersB: st.B.players,
-        config: { matchType: st.matchType, oversPerInning: test ? null : st.overs, playersPerTeam: st.perTeam, defaultLives: st.lives,
+        config: { matchType: st.matchType, oversPerInning: test ? null : st.overs, playersPerTeam: Math.max(st.A.count, st.B.count), defaultLives: st.lives,
           ballsPerOver: 6, oversPerDay: test ? st.day : 90, oversPerSession: test ? st.session : 30, swapEnds: false },
       });
       try { await DB.saveLive(m); location.hash = `#/live/${m.matchId}`; }
